@@ -57,33 +57,7 @@ python main.py
 - **`src/llm_client.py`** — calls Groq's Llama 3.3 70B API with graceful error handling
 - **`src/rag_pipeline.py`** — orchestrates retrieval + generation into one function
 
-## A real limitation I found and haven't fixed yet (on purpose, documented here)
 
-The current chunking strategy splits text by a fixed character count, without regard for
-word or sentence boundaries. In testing, this visibly corrupted retrieval: a chunk began
-mid-word ("...ine learning algorithms..." instead of "Machine learning algorithms..."),
-and the LLM faithfully reproduced that corruption in its answer. This is a well-known
-real-world RAG failure mode — naive chunking degrades answer quality even when retrieval
-correctly identifies the *right* general area of a document.
-
-**Fix planned:** sentence-aware chunking with overlap, so no chunk cuts a sentence in half
-and adjacent chunks share a small window of context.
-
-## Another real tradeoff: single-chunk vs. top-k retrieval
-
-Early version used `argmax` to retrieve only the single best-matching chunk. This risks
-missing answers that span multiple chunks, and risks the LLM quietly filling gaps from its
-own training knowledge instead of the source document — a subtle hallucination risk.
-Current version retrieves the top-3 chunks by cosine similarity instead, trading a small
-amount of noise for meaningfully better coverage.
-
-## Run it
-
-```bash
-pip install -r requirements.txt
-# create a .env file with: GROQ_API_KEY=your_key_here
-python main.py
-```
 
 ## Stack
 
